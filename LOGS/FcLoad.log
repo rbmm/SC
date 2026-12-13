@@ -1,0 +1,4 @@
+[2026-12-13 01:20:17] LdrpDllNotificationList at 00007FF99B1AC8C0
+[2026-12-13 01:20:17] ZwAllocateVirtualMemoryEx at 00007FF99B141CA0
+[2026-12-13 01:20:17] >> 00007FF99B0C1429
+[2026-12-13 01:20:17] StartWithHook: [0x0 at 00001ae9] The operation completed successfully.

@@ -50,7 +50,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <EnableUAC>false</EnableUAC>
-      <EntryPointSymbo>ep</EntryPointSymbol>
+      <EntryPointSymbol>ep</EntryPointSymbol>
       <AdditionalOptions>/EMITPOGOPHASEINFO /EMITVOLATILEMETADATA:NO /GUARD:CF %(AdditionalOptions)</AdditionalOptions>
       <AdditionalDependencies>api-ms-win-core-nt-l1-1-0.lib;BufferOverflow.lib;ntdllp.lib;kernel32.lib</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>

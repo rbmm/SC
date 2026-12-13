@@ -1,0 +1,8 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// RT_MANIFEST
+//
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+1 RT_MANIFEST ".manifest"
+
+IDI_TRAY_ACTIVE ICON "0.ico"
