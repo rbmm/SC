@@ -60,6 +60,8 @@
       <Command>ml64 /c /Cp %(Identity)</Command>
       <Outputs>%(Filename).obj</Outputs>
       <ExcludedFromBuild Condition="'$(PlatformTarget)'!='x64'">true</ExcludedFromBuild>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\ScLfm\zip.ScLfm.x64.asm;..\KioskWnd\zip.kiosk.x64.asm</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\ScLfm\zip.ScLfm.x64.asm;..\KioskWnd\zip.kiosk.x64.asm</AdditionalInputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>

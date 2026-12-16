@@ -58,59 +58,6 @@ struct NAI
 	}
 };
 
-ULONG parsejson(PCSTR psz, ULONG len, ULONG n, NAI* p)
-{
-	PCSTR end = psz + len;
-	if (!len || '{' != *psz || '}' != *--end || '\"' != *--end)
-	{
-		return false;
-	}
-
-	PSTR buf = (PSTR)(p + n);
-	ULONG ofs = 0, m = 0;
-	// "id":"name",
-	do
-	{
-		if ('\"' != *++psz)
-		{
-			return false;
-		}
-		ULONG id = strtoul(psz + 1, const_cast<char**>(&psz), 10);
-		if ('\"' != *psz || ':' != *++psz || '\"' != *++psz)
-		{
-			return false;
-		}
-
-		PCSTR name = psz + 1;
-		if (name == end)
-		{
-			return false;
-		}
-		PCSTR pc = strchr(name, '\"');
-		len = RtlPointerToOffset(name, pc);
-		memcpy(buf, name, len);
-		buf += len;
-		*buf++ = 0;
-		p->id = id, p++->name = ofs, m++;
-		ofs += len + 1;
-		// DbgPrint("%08x, \"%.*hs\"\r\n", id, len, name);
-
-		if (pc == end)
-		{
-			return m;
-		}
-
-		if (',' != *++pc)
-		{
-			return false;
-		}
-
-		psz = pc;
-	} while (--n);
-
-	return 0;
-}
-
 PVOID RtlGetProcessHeap()
 {
 	return NtCurrentTeb()->ProcessEnvironmentBlock->ProcessHeap;
@@ -134,9 +81,9 @@ struct FCL
 
 	static PCSTR byid(FCL* next, ULONG id)
 	{
-		do
+		if (next) do
 		{
-			ULONG a = 0, b = next->n, o;
+			SIZE_T a = 0, b = next->n, o;
 			do
 			{
 				NAI* p = &next->buf[o = (a + b) >> 1];
@@ -144,7 +91,7 @@ struct FCL
 
 				if (v == id)
 				{
-					return RtlOffsetToPointer(next->buf + next->m, p->name);
+					return RtlOffsetToPointer(next->buf, p->name);
 				}
 
 				v < id ? a = o + 1 : b = o;
@@ -155,6 +102,160 @@ struct FCL
 		return 0;
 	}
 };
+
+void unlink(FCL* first, FCL* item)
+{
+	for (;;)
+	{
+		FCL* next = first->next;
+		if (next == item)
+		{
+			first->next = item->next;
+			delete item;
+			return;
+		}
+		first = next;
+	}
+}
+
+ULONG getmin(FCL* first, ULONG prev_min, FCL* out, ULONG& ofs)
+{
+	if (FCL* next = first->next)
+	{
+		ULONG min = MAXULONG;
+		PCSTR pcsz = 0;
+		FCL* p = 0;
+		NAI* buf;
+		do
+		{
+			ULONG i = next->m;
+
+			buf = &next->buf[next->n - i];
+
+			ULONG id = buf->id;
+
+			if (id < prev_min)
+			{
+				__debugbreak();
+			}
+
+			while (id == prev_min)
+			{
+				if (!--next->m)
+				{
+					FCL* item = next;
+					next = next->next;
+					unlink(first, item);
+					goto __0;
+				}
+
+				id = (++buf)->id;
+			}
+
+			if (id < min)
+			{
+				min = id;
+				pcsz = RtlOffsetToPointer(next->buf, buf->name);
+				p = next;
+			}
+
+			next = next->next;
+__0:
+		} while (next);
+
+		if (p)
+		{
+			buf = &out->buf[out->n++];
+			buf->id = min;
+			buf->name = ofs;
+			strcpy(RtlOffsetToPointer(out->buf, ofs), pcsz);
+
+			ofs += (ULONG)strlen(pcsz) + 1;
+
+			if (!--p->m)
+			{
+				unlink(first, p);
+			}
+
+			return min;
+		}
+	}
+
+	return 0;
+}
+
+FCL* merge(FCL* p, ULONG n, ULONG s)
+{
+	if (FCL* out = new(s) FCL)
+	{
+		out->n = 0, out->m = 0, out->next = 0;
+		ULONG min = 0, ofs = n * sizeof(NAI);
+
+		FCL* first = CONTAINING_RECORD(&p, FCL, next);
+		while (min = getmin(first, min, out, ofs));
+
+		return out;
+	}
+	return 0;
+}
+
+ULONG parsejson(PCSTR psz, ULONG len, ULONG n, NAI* p, PULONG pofs)
+{
+	PCSTR end = psz + len;
+	if (!len || '{' != *psz || '}' != *--end || '\"' != *--end)
+	{
+		return false;
+	}
+
+	PSTR buf = (PSTR)(p + n);
+	ULONG ofs = RtlPointerToOffset(p, buf), m = 0;
+	// "id":"name",
+	do
+	{
+		if ('\"' != *++psz)
+		{
+			return false;
+		}
+		ULONG id = strtoul(psz + 1, const_cast<char**>(&psz), 10);
+		if ('\"' != *psz || ':' != *++psz || '\"' != *++psz)
+		{
+			return false;
+		}
+
+		PCSTR name = psz + 1;
+		if (name == end)
+		{
+			return false;
+		}
+		PCSTR pc = strchr(name, '\"');
+		if (!memcmp(name, "Feature_", _countof("Feature")))
+		{
+			name += _countof("Feature");
+		}
+		len = RtlPointerToOffset(name, pc);
+		memcpy(buf, name, len);
+		buf += len;
+		*buf++ = 0;
+		p->id = id, p++->name = ofs, m++;
+		ofs += len + 1;
+		// DbgPrint("%08x, \"%.*hs\"\r\n", id, len, name);
+
+		if (pc == end)
+		{
+			*pofs += ofs;
+			return m;
+		}
+
+		if (',' != *++pc)
+		{
+			return false;
+		}
+
+		psz = pc;
+	} while (--n);
+
+	return 0;
+}
 
 NTSTATUS MapImage(_In_ PCWSTR pszName, _Out_ void** BaseAddress)
 {
@@ -189,7 +290,7 @@ NTSTATUS MapImage(_In_ PCWSTR pszName, _Out_ void** BaseAddress)
 	return status;
 }
 
-FCL* FtInit()
+FCL* FtInit(_Out_ PULONG pN, _Out_ PULONG ps)
 {
 	FCL* first = 0;
 	union {
@@ -206,7 +307,7 @@ FCL* FtInit()
 	static const WCHAR DllRes[] = _YW(L"DllRes");
 
 	NTSTATUS status;
-	ULONG Length;
+	ULONG Length, N = 0, s = 0;
 
 	if (0 <= (status = RtlGetPersistedStateLocation(FeatureManagement + _countof("SYSTEM\\CurrentControlSet\\Control"), 0,
 		FeatureManagement, LocationTypeRegistry, buf + _countof(Registry) - 1,
@@ -273,10 +374,15 @@ FCL* FtInit()
 											if (FCL* p = new(MetadataResId) FCL)
 											{
 												p->m = ph->idCount;
-												if (ULONG n = parsejson((PCSTR)pvMetadataResId, MetadataResId, ph->idCount, p->buf))
+												if (ULONG n = parsejson((PCSTR)pvMetadataResId, MetadataResId, ph->idCount, p->buf, &s))
 												{
 													qsort(p->buf, n, sizeof(NAI), NAI::compare);
 
+													N += n;
+
+													s -= (p->m - n) * sizeof(NAI);
+
+													p->m = n;
 													p->n = n;
 													p->next = first;
 													first = p;
@@ -302,7 +408,18 @@ FCL* FtInit()
 		}
 	}
 
+	*pN = N, * ps = s;
 	return first;
+}
+
+FCL* FtInit()
+{
+	ULONG N, S;
+	if (FCL* p = FtInit(&N, &S))
+	{
+		return merge(p, N, S);
+	}
+	return 0;
 }
 
 struct CER 
@@ -320,13 +437,65 @@ extern PVOID g_buf;
 extern ULONG g_n;
 EXTERN_C_END
 
-PCSTR GetEnabledState(ULONG EnabledState)
+enum class RTL_FEATURE_ENABLED_STATE
+{
+	Default,
+	Disabled,
+	Enabled
+};
+
+enum class RTL_FEATURE_CONFIGURATION_PRIORITY
+{
+	ImageDefault,
+	EKB,
+	Safeguard,
+	ImageDefaultEditionOverride,
+	Service,
+	Dynamic = 6,
+	User = 8,
+	Security,
+	UserPolicy,
+	Test = 12,
+	ImageOverride = 15
+};
+
+enum class RTL_FEATURE_VARIANT_PAYLOAD_KIND
+{
+	None,
+	Resident,
+	External
+};
+
+enum class RTL_FEATURE_CONFIGURATION_OPERATION
+{
+	None,
+	FeatureState,
+	VariantState,
+	ResetState
+};
+
+enum class RTL_FEATURE_ENABLED_STATE_OPTIONS
+{
+	None,
+	WexpConfig
+};
+
+enum BSD_FEATURE_CONFIGURATION_STATE
+{
+	Uninitialized,
+	BootPending,
+	LKGPending,
+	RollbackPending,
+	Committed
+};
+
+PCSTR GetEnabledState(RTL_FEATURE_ENABLED_STATE EnabledState)
 {
 	switch (EnabledState)
 	{
-	case 0: return _YA("DEF");
-	case 1: return _YA("OFF");
-	case 2: return _YA("ON");
+	case RTL_FEATURE_ENABLED_STATE::Default: return _YA("DEF");
+	case RTL_FEATURE_ENABLED_STATE::Disabled: return _YA("OFF");
+	case RTL_FEATURE_ENABLED_STATE::Enabled: return _YA("ON");
 	}
 
 	return _YA("UNK");
@@ -334,20 +503,16 @@ PCSTR GetEnabledState(ULONG EnabledState)
 
 void LogFc(_In_ ULONG FeatureId,
 	_In_ RTL_FEATURE_CONFIGURATION_TYPE FeatureType,
-	_In_ ULONG EnabledState,
+	_In_ RTL_FEATURE_ENABLED_STATE EnabledState,
 	_In_ NTSTATUS status
 )
 {
 	PCSTR pszEnabledState = GetEnabledState(EnabledState);
 
-	if (PCSTR name = FCL::byid(g_p, FeatureId))
-	{
-		DbgPrint(_YA("FC(%x %hs %hs)=%x\r\n"), FeatureType, name, pszEnabledState, status);
-	}
-	else
-	{
-		DbgPrint(_YA("FC(%x \"%x\" %hs)=%x\r\n"), FeatureType, FeatureId, pszEnabledState, status);
-	}
+	PCSTR name = FCL::byid(g_p, FeatureId);
+
+	if (!name) name = "";
+	DbgPrint(_YA("FC(%x %u(%hs) %hs)=%x\r\n"), FeatureType, FeatureId, name, pszEnabledState, status);
 }
 
 NTSTATUS
@@ -374,11 +539,7 @@ hook_RtlQueryFeatureConfiguration(
 	}
 	else
 	{
-		if (g_p)
-		{
-			LogFc(FeatureId, FeatureType, FeatureConfiguration->EnabledState, status);
-		}
-
+		LogFc(FeatureId, FeatureType, (RTL_FEATURE_ENABLED_STATE)FeatureConfiguration->EnabledState, status);
 	}
 	return status;
 }
@@ -396,16 +557,13 @@ void Init2()
 
 	if (g_buf)
 	{
-		if (g_p)
+		if (ULONG n = (ULONG)(g_pcr - (CER*)g_buf))
 		{
-			if (ULONG n = (ULONG)(g_pcr - (CER*)g_buf))
+			CER* pcr = (CER*)g_buf;
+			do
 			{
-				CER* pcr = (CER*)g_buf;
-				do
-				{
-					LogFc(pcr->FeatureId, pcr->FeatureType, pcr->EnabledState, pcr->status);
-				} while (pcr++, --n);
-			}
+				LogFc(pcr->FeatureId, pcr->FeatureType, (RTL_FEATURE_ENABLED_STATE)pcr->EnabledState, pcr->status);
+			} while (pcr++, --n);
 		}
 
 		SIZE_T s = 0;

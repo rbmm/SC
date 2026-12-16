@@ -10,10 +10,10 @@ createFunc ntdll, RtlInitUnicodeString
 createFunc ntdll, ZwQueryValueKey
 createFunc ntdll, LdrFindResource_U
 createFunc ntdll, LdrAccessResource
-createFunc ntdll, strtoul
-createFunc ntdll, strchr
 createFunc ntdll, RtlAllocateHeap
 createFunc ntdll, RtlFreeHeap
+createFunc ntdll, strtoul
+createFunc ntdll, strchr
 createFunc ntdll, RtlDosPathNameToNtPathName_U_WithStatus
 createFunc ntdll, NtOpenFile
 createFunc ntdll, RtlFreeUnicodeString
@@ -24,6 +24,7 @@ createFunc ntdll, ZwOpenKey
 createFunc ntdll, ZwEnumerateKey
 createFunc ntdll, qsort
 createFunc ntdll, ZwUnmapViewOfSection
+createFunc ntdll, sprintf_s
 createFunc ntdll, ZwFreeVirtualMemory
 createFunc ntdll, ZwAllocateVirtualMemory
 createFunc ntdll, RtlPrefixUnicodeString
@@ -36,10 +37,12 @@ createFunc ntdll, _vsnwprintf
 createFunc ntdll, RtlUnicodeToUTF8N
 createFunc ntdll, RtlRaiseException
 createFunc ntdll, swprintf_s
-createFunc ntdll, memset
+createFunc ntdll, strlen
 createFunc ntdll, LdrLoadDll
 createFunc ntdll, LdrGetProcedureAddress
 createFunc ntdll, memcpy
+createFunc ntdll, memset
+createFunc ntdll, strcpy
 createFunc ntdll, wcslen
 
 HMOD ntdll, <>
