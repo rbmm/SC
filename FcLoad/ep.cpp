@@ -1,112 +1,22 @@
 #include "stdafx.h"
 
 _NT_BEGIN
-#include "../inc/rtlframe.h"
 #include "log.h"
-#include "zip.h"
+#include "MiniWnd.h"
+#include "resource.h"
+#include "msgbox.h"
+#include "wlog.h"
 
-extern const UCHAR HK_begin[], HK_end[];
+HRESULT StartWithHook(
+	_In_ PVOID pvLdrpDllNotificationList,
+	_In_ ULONG_PTR pc,
+	_In_ PCWSTR lpApplicationName,
+	_In_ PCWSTR lpCommandLine,
+	_In_ PCWSTR lpCurrentDirectory);
 
-struct TD : CONTEXT
-{
-	ULONG_PTR pc = 0, sp = 0;
-};
-
-#define TRACE_FLAG 0x100
-
-LONG NTAPI VeX(::PEXCEPTION_POINTERS ExceptionInfo)
-{
-	if (STATUS_SINGLE_STEP == ExceptionInfo->ExceptionRecord->ExceptionCode)
-	{
-		if (TD* ctx = RTL_FRAME<TD>::get())
-		{
-			::PCONTEXT ContextRecord = ExceptionInfo->ContextRecord;
-
-			ContextRecord->EFlags |= TRACE_FLAG;
-
-			if (ctx->pc &&
-				ContextRecord->Rsp + sizeof(PVOID) == ctx->sp &&
-				ctx->pc + 5 == *reinterpret_cast<ULONG_PTR*>(ContextRecord->Rsp) &&
-				0xE8 == *(PBYTE)ctx->pc)
-			{
-				memcpy(ContextRecord, static_cast<CONTEXT*>(ctx), sizeof(CONTEXT));
-			}
-			else
-			{
-				ctx->pc = ContextRecord->Rip;
-				ctx->sp = ContextRecord->Rsp;
-			}
-
-			return EXCEPTION_CONTINUE_EXECUTION;
-		}
-	}
-
-	return EXCEPTION_CONTINUE_SEARCH;
-}
-
-EXTERN_C void sbt(PCONTEXT);
-
-NTSTATUS AllocPlace(_In_ HANDLE ProcessHandle, _Out_ void** BaseAddress, ULONG_PTR pc, SIZE_T RegionSize)
-{
-	NTSTATUS status;
-	SYSTEM_BASIC_INFORMATION sbi;
-	if (0 <= (status = NtQuerySystemInformation(SystemBasicInformation, &sbi, sizeof(sbi), 0)))
-	{
-		LONG_PTR LowestStartingAddress = pc - 0x80000000;
-		ULONG_PTR HighestEndingAddress = pc + 0x80000000;
-
-		if (sbi.MaximumUserModeAddress < HighestEndingAddress)
-		{
-			HighestEndingAddress = sbi.MaximumUserModeAddress;
-		}
-
-		if ((LONG_PTR)sbi.MinimumUserModeAddress > LowestStartingAddress)
-		{
-			LowestStartingAddress = sbi.MinimumUserModeAddress;
-		}
-
-		ULONG_PTR mask = ~(ULONG_PTR)--sbi.AllocationGranularity;
-
-		MEM_ADDRESS_REQUIREMENTS mar = {
-			(PVOID)((LowestStartingAddress + sbi.AllocationGranularity) & mask),
-			(PVOID)((HighestEndingAddress & mask) - 1),
-			sbi.AllocationGranularity + 1
-		};
-
-		MEM_EXTENDED_PARAMETER mep = {
-			{ MemExtendedParameterAddressRequirements }, { (ULONG64)&mar }
-		};
-
-		return ZwAllocateVirtualMemoryEx(ProcessHandle, BaseAddress, &RegionSize,
-			MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE, &mep, 1);
-	}
-
-	return status;
-}
-
-ULONG64 ft2()
-{
-	if (PVOID vex = RtlAddVectoredExceptionHandler(TRUE, VeX))
-	{
-		RTL_FRAME<TD> frame;
-
-		RtlCaptureContext(&frame);
-
-		if (&frame == (PCONTEXT)frame.Rcx)
-		{
-			frame.Rcx = 0;
-			sbt(&frame);
-		}
-
-		RtlRemoveVectoredExceptionHandler(vex);
-
-		DbgPrint(">> %p\r\n", frame.pc);
-
-		return frame.pc;
-	}
-
-	return 0;
-}
+PVOID GetLdrpDllNotificationList();
+ULONG_PTR ft2();
+NTSTATUS QueryAllFeatureConfigurations(WLog& log);
 
 NTSTATUS
 NTAPI
@@ -168,166 +78,9 @@ MyAllocateVirtualMemoryEx(
 	return STATUS_NOT_FOUND;
 }
 
-EXTERN_C PVOID __imp_LdrInitializeThunk = 0;
 EXTERN_C PVOID __imp_ZwAllocateVirtualMemoryEx = MyAllocateVirtualMemoryEx;
 
-ULONG* __fastcall findDWORD(SIZE_T, const ULONG*, ULONG);
-
-PVOID GetNtBase()
-{
-	return CONTAINING_RECORD(reinterpret_cast<_TEB*>(NtCurrentTeb())->
-		ProcessEnvironmentBlock->Ldr->InInitializationOrderModuleList.Flink,
-		_LDR_DATA_TABLE_ENTRY, InInitializationOrderLinks)->DllBase;
-}
-
-NTSTATUS SetFakeLdr(HANDLE hProcess, PVOID DllBase, PVOID pvLdrpDllNotificationList, ULONG rel)
-{
-	_PEB_LDR_DATA fLdr = {};
-	_PEB_LDR_DATA* Ldr = reinterpret_cast<_TEB*>(NtCurrentTeb())->ProcessEnvironmentBlock->Ldr;
-	_LDR_DATA_TABLE_ENTRY* ldte = (_LDR_DATA_TABLE_ENTRY*)&Ldr->SsHandle;
-	_LDR_DATA_TABLE_ENTRY* fldte = (_LDR_DATA_TABLE_ENTRY*)&fLdr.SsHandle;
-
-	fldte->DllBase = DllBase;
-	fLdr.InInitializationOrderModuleList.Flink = &ldte->InInitializationOrderLinks;
-	fLdr.SsHandle = pvLdrpDllNotificationList;
-	fLdr.Length = rel;
-
-	SIZE_T s;
-	PROCESS_BASIC_INFORMATION pbi;
-	NTSTATUS status;
-	if (0 <= (status = NtQueryInformationProcess(hProcess, ProcessBasicInformation, &pbi, sizeof(pbi), 0)) &&
-		0 <= (status = ZwWriteVirtualMemory(hProcess, Ldr, &fLdr, sizeof(fLdr), &s)))
-	{
-		status = ZwWriteVirtualMemory(hProcess, &reinterpret_cast<_PEB*>(pbi.PebBaseAddress)->Ldr, &Ldr, sizeof(Ldr), &s);
-	}
-
-	return status;
-}
-
-HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
-	_In_opt_ PCWSTR lpApplicationName,
-	_Inout_opt_ PCWSTR lpCommandLine)
-{
-	PVOID pv;
-	ULONG cb;
-	HMODULE hnt = (HMODULE)GetNtBase();
-	NTSTATUS status;
-	
-	if (__imp_LdrInitializeThunk = HR(status, GetProcAddress(hnt, "LdrInitializeThunk")))
-	{
-		status = STATUS_NOT_FOUND;
-
-		if (ULONG_PTR pc = ft2())
-		{
-			if (!(status = Unzip(HK_begin, RtlPointerToOffset(HK_begin, HK_end), &pv, &cb)))
-			{
-				STARTUPINFOW si = { sizeof(si) };
-				PROCESS_INFORMATION pi;
-				if (HR(status, CreateProcessW(lpApplicationName, const_cast<PWSTR>(lpCommandLine), 0, 0, 0, CREATE_SUSPENDED, 0, 0, &si, &pi)))
-				{
-					PVOID BaseAddress = 0;
-
-					if (0 <= (status = SetFakeLdr(pi.hProcess, hnt, pvLdrpDllNotificationList, *(ULONG*)++pc)))
-					{
-						if (0 <= (status = AllocPlace(pi.hProcess, &BaseAddress, pc + sizeof(ULONG), cb)))
-						{
-							SIZE_T s;
-							if (0 <= (status = ZwWriteVirtualMemory(pi.hProcess, BaseAddress, pv, cb, &s)))
-							{
-								LONG disp = (LONG)((LONG_PTR)BaseAddress - (pc + sizeof(ULONG)));
-								ULONG op;
-
-								PVOID hook = (PVOID)pc;
-								if (0 <= (status = ZwProtectVirtualMemory(pi.hProcess, &BaseAddress, &(s = cb), PAGE_EXECUTE_READ, &op)) &&
-									0 <= (status = ZwProtectVirtualMemory(pi.hProcess, &hook, &(s = sizeof(ULONG)), PAGE_READWRITE, &op)) &&
-									0 <= (status = ZwWriteVirtualMemory(pi.hProcess, (PVOID)pc, &disp, sizeof(disp), &s)) &&
-									0 <= (status = ZwProtectVirtualMemory(pi.hProcess, &hook, &s, op, &op)))
-								{
-									status = ZwResumeThread(pi.hThread, 0);
-								}
-							}
-						}
-					}
-
-					NtClose(pi.hThread);
-					if (0 > status)
-					{
-						ZwTerminateProcess(pi.hProcess, status);
-					}
-					NtClose(pi.hProcess);
-				}
-
-				LocalFree(pv);
-			}
-		}
-	}
-
-	return status;
-}
-
-struct DLL_NOTIFICATION_ENTRY : LIST_ENTRY
-{
-	PLDR_DLL_NOTIFICATION_FUNCTION NotificationFunction;
-	PVOID Context;
-};
-
-VOID NTAPI LdrNotificationFunction(
-	_In_ LDR_DLL_NOTIFICATION_REASON /*NotificationReason*/,
-	_In_ PCLDR_DLL_NOTIFICATION_DATA /*NotificationData*/,
-	_In_opt_ PVOID /*Context*/
-)
-{
-}
-
-UINT_PTR RandomI(UINT_PTR& random_val) {
-#ifdef _WIN64
-	_rdrand64_step
-#else
-	_rdrand32_step
-#endif
-		(&random_val);
-	return random_val;
-}
-
-PVOID GetLdrpDllNotificationList()
-{
-	union {
-		DLL_NOTIFICATION_ENTRY* entry;
-		PVOID cookie;
-	};
-
-	PVOID ctx = (PVOID)RandomI((UINT_PTR&)ctx);
-	PVOID nt = GetNtBase();
-
-	ULONG i = 8;
-	PVOID pvLdrpDllNotificationList = 0;
-	do
-	{
-		if (0 <= LdrRegisterDllNotification(0, LdrNotificationFunction, ctx, &cookie))
-		{
-			if (entry->Context == ctx && entry->NotificationFunction == LdrNotificationFunction)
-			{
-				PVOID pv, pc = entry->Flink;
-				if (RtlPcToFileHeader(pc, &pv) == nt)
-				{
-					pvLdrpDllNotificationList = pc;
-				}
-			}
-			LdrUnregisterDllNotification(cookie);
-		}
-		else
-		{
-			break;
-		}
-
-		if (pvLdrpDllNotificationList)
-		{
-			return pvLdrpDllNotificationList;
-		}
-	} while (--i);
-
-	return 0;
-}
+PVOID GetNtBase();
 
 void InitMemEx()
 {
@@ -342,26 +95,279 @@ void InitMemEx()
 	}
 }
 
-void WINAPI ep(void*)
+HRESULT OnBrowse(_In_ HWND hwndDlg,
+	_In_ UINT cFileTypes,
+	_In_ const COMDLG_FILTERSPEC* rgFilterSpec,
+	_Out_ PWSTR* ppszFilePath)
 {
-	InitLog(L"FcLoad.log");
-	if (PWSTR lpApplicationName = wcschr(GetCommandLineW(), '*'))
-	{
-		if (PWSTR lpCommandLine = wcschr(++lpApplicationName, '*'))
-		{
-			*lpCommandLine++ = 0;
+	IFileDialog* pFileOpen;
 
+	HRESULT hr = CoCreateInstance(__uuidof(FileOpenDialog), NULL, CLSCTX_ALL, IID_PPV_ARGS(&pFileOpen));
+
+	if (SUCCEEDED(hr))
+	{
+		pFileOpen->SetOptions(FOS_NOVALIDATE | FOS_NOTESTFILECREATE |
+			FOS_NODEREFERENCELINKS | FOS_DONTADDTORECENT | FOS_FORCESHOWHIDDEN);
+
+		if (0 <= (hr = pFileOpen->SetFileTypes(cFileTypes, rgFilterSpec)) &&
+			0 <= (hr = pFileOpen->SetFileTypeIndex(1)) &&
+			0 <= (hr = pFileOpen->Show(hwndDlg)))
+		{
+			IShellItem* pItem;
+			hr = pFileOpen->GetResult(&pItem);
+
+			if (SUCCEEDED(hr))
+			{
+				hr = pItem->GetDisplayName(SIGDN_FILESYSPATH, ppszFilePath);
+				pItem->Release();
+			}
+		}
+		pFileOpen->Release();
+	}
+
+	return hr;
+}
+
+void OnBrowse(HWND hwndDlg,
+	UINT nIDDlgItem,
+	UINT cFileTypes,
+	const COMDLG_FILTERSPEC* rgFilterSpec)
+{
+	PWSTR pszFilePath;
+	HRESULT hr = OnBrowse(hwndDlg, cFileTypes, rgFilterSpec, &pszFilePath);
+
+	if (SUCCEEDED(hr))
+	{
+		SetDlgItemTextW(hwndDlg, nIDDlgItem, pszFilePath);
+		CoTaskMemFree(pszFilePath);
+	}
+}
+
+#define IDC_APP IDC_EDIT1
+#define IDC_CMD IDC_EDIT2
+#define IDC_DIR IDC_EDIT3
+
+void ShowAllFeatureConfigurations(HWND hwndParent, HICON hIcon)
+{
+	WLog log;
+	if (!log.Init(0x100000))
+	{
+		if (HWND hwnd = CreateWindowExW(0, WC_EDIT, L"AllFeatureConfigurations",
+			WS_OVERLAPPEDWINDOW | WS_HSCROLL | WS_VSCROLL | ES_MULTILINE,
+			CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, hwndParent, 0, 0, 0))
+		{
+			HFONT hFont = 0;
+			NONCLIENTMETRICS ncm = { sizeof(NONCLIENTMETRICS) };
+			if (SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0))
+			{
+				wcscpy(ncm.lfMessageFont.lfFaceName, L"Courier New");
+				ncm.lfMessageFont.lfHeight = -ncm.iMenuHeight;
+				ncm.lfMessageFont.lfWeight = FW_NORMAL;
+				ncm.lfMessageFont.lfQuality = CLEARTYPE_QUALITY;
+				ncm.lfMessageFont.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
+				ncm.lfMessageFont.lfHeight = -ncm.iMenuHeight;
+
+				hFont = CreateFontIndirect(&ncm.lfMessageFont);
+			}
+
+			if (hFont) SendMessage(hwnd, WM_SETFONT, (WPARAM)hFont, 0);
+
+			ULONG n = 8;
+			SendMessage(hwnd, EM_SETTABSTOPS, 1, (LPARAM)&n);
+			SendMessage(hwnd, EM_SETLIMITTEXT, MAXLONG - 1, 0);
+
+			if (hIcon)
+			{
+				SendMessageW(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
+			}
+
+			if (NTSTATUS status = QueryAllFeatureConfigurations(log))
+			{
+				DestroyWindow(hwnd);
+				ShowErrorBox(hwndParent, status, 0);
+				return;
+			}
+				
+			log >> hwnd;
+			ShowWindow(hwnd, SW_SHOWNORMAL);
+		}
+	}
+}
+
+class FcDlg : public YDlg
+{
+	PVOID m_pvLdrpDllNotificationList = 0;
+	ULONG_PTR m_pc = 0;
+	HICON m_hIcon;
+
+	virtual BOOL OnInitDialog(HWND hwnd)
+	{
+		// *app*dir*cmd
+		if (PWSTR lpApplicationName = wcschr(GetCommandLineW(), '*'))
+		{
+			if (PWSTR lpCurrentDirectory = wcschr(++lpApplicationName, '*'))
+			{
+				*lpCurrentDirectory = 0;
+				SetDlgItemTextW(hwnd, IDC_APP, lpApplicationName);
+				EnableWindow(GetDlgItem(hwnd, IDOK), *lpApplicationName);
+
+				if (PWSTR lpCommandLine = wcschr(++lpCurrentDirectory, '*'))
+				{
+					*lpCommandLine = 0;
+					SetDlgItemTextW(hwnd, IDC_DIR, lpCurrentDirectory);
+					SetDlgItemTextW(hwnd, IDC_CMD, lpCommandLine + 1);
+				}
+			}
+		}
+
+		static UINT it[] = { ICON_SMALL, ICON_BIG };
+		static UINT ix[] = { SM_CXSMICON, SM_CXICON };
+		static UINT iy[] = { SM_CYSMICON, SM_CYICON };
+		int i = _countof(it);
+		do
+		{
+			--i;
+			HICON hi;
+			if (0 <= LoadIconWithScaleDown((HINSTANCE)&__ImageBase, MAKEINTRESOURCEW(1),
+				GetSystemMetrics(ix[i]), GetSystemMetrics(iy[i]), &hi))
+			{
+				SendMessageW(hwnd, WM_SETICON, it[i], (LPARAM)hi);
+				// DestroyIcon(hi);
+			}
+		} while (i);
+
+		LoadIconWithScaleDown(0, IDI_INFORMATION,
+			GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), &m_hIcon);
+
+		return TRUE;
+	}
+
+	void OnError(HWND hwnd, PCWSTR lpCaption)
+	{
+		EnableWindow(GetDlgItem(hwnd, IDOK), FALSE);
+		EnableWindow(GetDlgItem(hwnd, IDC_APP), FALSE);
+		SetDlgItemTextW(hwnd, IDC_APP, 0);
+		ShowErrorBox(hwnd, STATUS_UNSUCCESSFUL, lpCaption, MB_OK);
+	}
+
+	void OnExec(HWND hwnd)
+	{
+		if (!m_pvLdrpDllNotificationList)
+		{
 			if (PVOID pvLdrpDllNotificationList = GetLdrpDllNotificationList())
 			{
 				DbgPrint("LdrpDllNotificationList at %p\r\n", pvLdrpDllNotificationList);
 
-				InitMemEx();
-
-				LogError("StartWithHook", StartWithHook(pvLdrpDllNotificationList, lpApplicationName,
-					*lpCommandLine ? lpCommandLine : 0));
+				m_pvLdrpDllNotificationList = pvLdrpDllNotificationList;
+			}
+			else
+			{
+				OnError(hwnd, L"LdrpDllNotificationList");
+				return ;
 			}
 		}
-		ExitProcess(0);
+
+		if (!m_pc)
+		{
+			if (ULONG_PTR pc = ft2())
+			{
+				m_pc = pc;
+				DbgPrint("call at %p\r\n", pc);
+			}
+			else
+			{
+				OnError(hwnd, L"find call");
+				return;
+			}
+		}
+
+		static UINT id[] = { IDC_APP, IDC_CMD, IDC_DIR };
+
+		int i = _countof(id);
+		ULONG len = 0, max_len = 0;
+		ULONG cchMax[_countof(id)];
+		PWSTR str[_countof(id)];
+		do 
+		{
+			--i;
+			cchMax[i] = len = 1 + (ULONG)SendDlgItemMessageW(hwnd, id[i], WM_GETTEXTLENGTH, 0, 0);
+			max_len += len;
+		} while (i);
+
+		if (PWSTR buf = new WCHAR[max_len])
+		{
+			PWSTR psz = buf;
+			i = _countof(id);
+			do 
+			{
+				--i;
+				len = GetDlgItemTextW(hwnd, id[i], psz, cchMax[i]);
+				str[i] = psz;
+				psz += len + 1;
+			} while (i);
+
+			HRESULT hr = StartWithHook(m_pvLdrpDllNotificationList, m_pc, str[0], str[1], str[2]);
+
+			delete[] buf;
+
+			ShowErrorBox(hwnd, hr, L"exec", MB_OK);
+		}
+	}
+
+	virtual INT_PTR DlgProc(HWND hwnd, UINT umsg, WPARAM wParam, [[maybe_unused]] LPARAM lParam)
+	{
+		static const COMDLG_FILTERSPEC rgSpec[] =
+		{
+			{ L"Executable", L"*.exe" },
+			{ L"All", L"*.*" },
+		};
+		switch (umsg)
+		{
+		case WM_COMMAND:
+			switch (wParam)
+			{
+			case IDCANCEL:
+				EndDialog(hwnd, 0);
+				break;
+			case IDC_BUTTON1:
+				OnBrowse(hwnd, IDC_EDIT1, _countof(rgSpec), rgSpec);
+				break;
+			case IDOK:
+				OnExec(hwnd);
+				break;
+			case MAKEWPARAM(IDC_APP, EN_CHANGE):
+				EnableWindow(GetDlgItem(hwnd, IDOK), (BOOL)SendMessageW((HWND)lParam, WM_GETTEXTLENGTH, 0, 0));
+				break;
+			case IDC_BUTTON2:
+				ShowAllFeatureConfigurations(hwnd, m_hIcon);
+				break;
+			}
+			break;
+		}
+
+		return 0;
+	}
+public:
+	~FcDlg()
+	{
+		if (m_hIcon)
+		{
+			DestroyIcon(m_hIcon);
+		}
+	}
+};
+
+void WINAPI ep(void*)
+{
+	InitLog(L"FcLoad.log");
+	InitMemEx();
+	if (0 <= CoInitializeEx(0, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE))
+	{
+		{
+			FcDlg dlg;
+			dlg.DoModal((HINSTANCE)&__ImageBase, MAKEINTRESOURCEW(IDD_DIALOG1), 0);
+		}
+		CoUninitialize();
 	}
 	DestroyLog();
 	ExitProcess(0);

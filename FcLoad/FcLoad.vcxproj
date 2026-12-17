@@ -34,7 +34,7 @@
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
-      <Optimization>MaxSpeed</Optimization>
+      <Optimization>Disabled</Optimization>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -43,18 +43,28 @@
       <EnableUAC>false</EnableUAC>
       <EntryPointSymbol>ep</EntryPointSymbol>
       <AdditionalOptions>/EMITPOGOPHASEINFO /EMITVOLATILEMETADATA:NO %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>ntdllm.lib;cabinet.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ntdllm.lib;cabinet.lib;ole32.lib;comctl32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="exec.cpp" />
+    <ClCompile Include="fc.cpp" />
+    <ClCompile Include="MiniWnd.cpp" />
+    <ClCompile Include="msgbox.cpp" />
+    <ClCompile Include="wlog.cpp" />
     <ClCompile Include="zip.cpp" />
     <ClInclude Include="log.h" />
+    <ClInclude Include="MiniWnd.h" />
+    <ClInclude Include="msgbox.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="rtlfc.h" />
     <ClInclude Include="stdafx.h" />
     <ClCompile Include="ep.cpp" />
     <ClCompile Include="log.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClInclude Include="wlog.h" />
     <ClInclude Include="zip.h" />
   </ItemGroup>
   <ItemGroup>
@@ -66,6 +76,12 @@
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\RtlFc\RtlFc.x64.asm</AdditionalInputs>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\RtlFc\RtlFc.x64.asm</AdditionalInputs>
     </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="FcLoad.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include=".rc2" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
