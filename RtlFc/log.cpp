@@ -36,7 +36,24 @@ NTSTATUS FormatTempFilePath(_Out_ PUNICODE_STRING ObjectName, _In_ PUNICODE_STRI
 		PWSTR psz = 0;
 		int len = 0;
 
-		while (0 < (len = _snwprintf(psz, len, L"%ws/%wZ.%x.log", path, name, n)))
+		PCWSTR fmt = _Y(L"%ws/%wZ.%x.log");
+
+		ULONG cb;
+		PTOKEN_MANDATORY_LABEL ptml = (PTOKEN_MANDATORY_LABEL)alloca(sizeof(TOKEN_MANDATORY_LABEL) + sizeof(SID));
+		if (0 <= NtQueryInformationToken(NtCurrentProcessToken(), TokenIntegrityLevel,
+			ptml, sizeof(TOKEN_MANDATORY_LABEL) + sizeof(SID), &cb))
+		{
+			PSID Sid = ptml->Label.Sid;
+			if (1 == *RtlSubAuthorityCountSid(Sid))
+			{
+				if (*RtlSubAuthoritySid(Sid, 0) < SECURITY_MANDATORY_MEDIUM_RID)
+				{
+					fmt = _YW(L"%ws/Low/%wZ.%x.log");
+				}
+			}
+		}
+
+		while (0 < (len = _snwprintf(psz, len, fmt, path, name, n)))
 		{
 			if (psz)
 			{

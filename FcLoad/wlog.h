@@ -39,5 +39,7 @@ public:
 	}
 
 	WLog& operator ()(PCWSTR format, ...);
+
+	void Paste(HWND hwnd);
 };
 

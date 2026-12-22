@@ -207,7 +207,7 @@ ULONG parsejson(PCSTR psz, ULONG len, ULONG n, NAI* p, PULONG pofs)
 		return false;
 	}
 
-	PSTR buf = (PSTR)(p + n);
+	PSTR buf = (PSTR)(p + n), pe;
 	ULONG ofs = RtlPointerToOffset(p, buf), m = 0;
 	// "id":"name",
 	do
@@ -232,13 +232,22 @@ ULONG parsejson(PCSTR psz, ULONG len, ULONG n, NAI* p, PULONG pofs)
 		{
 			name += _countof("Feature");
 		}
-		len = RtlPointerToOffset(name, pc);
-		memcpy(buf, name, len);
-		buf += len;
-		*buf++ = 0;
-		p->id = id, p++->name = ofs, m++;
-		ofs += len + 1;
-		// DbgPrint("%08x, \"%.*hs\"\r\n", id, len, name);
+
+		ULONG nid = strtoul(name, &pe, 10);
+
+		if (!nid || pe != pc || id != nid)
+		{
+			len = RtlPointerToOffset(name, pc);
+			memcpy(buf, name, len);
+			buf += len;
+			*buf++ = 0;
+			p->id = id, p++->name = ofs, m++;
+			ofs += len + 1;
+		}
+		else
+		{
+			__nop();
+		}
 
 		if (pc == end)
 		{
@@ -374,13 +383,13 @@ FCL* FtInit(_Out_ PULONG pN, _Out_ PULONG ps)
 											if (FCL* p = new(MetadataResId) FCL)
 											{
 												p->m = ph->idCount;
-												if (ULONG n = parsejson((PCSTR)pvMetadataResId, MetadataResId, ph->idCount, p->buf, &s))
+												if (ULONG n = parsejson((PCSTR)pvMetadataResId, MetadataResId, ph->idCount, p->buf, &Length))
 												{
 													qsort(p->buf, n, sizeof(NAI), NAI::compare);
 
 													N += n;
 
-													s -= (p->m - n) * sizeof(NAI);
+													s += Length - (p->m - n) * sizeof(NAI);
 
 													p->m = n;
 													p->n = n;

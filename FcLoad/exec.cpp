@@ -144,6 +144,7 @@ NTSTATUS SetFakeLdr(HANDLE hProcess, PVOID DllBase, PVOID pvLdrpDllNotificationL
 
 HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 	_In_ ULONG_PTR pc,
+	_In_ HANDLE hToken,
 	_In_ PCWSTR lpApplicationName,
 	_In_ PCWSTR lpCommandLine,
 	_In_ PCWSTR lpCurrentDirectory)
@@ -158,7 +159,7 @@ HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 		STARTUPINFOW si = { sizeof(si) };
 		PROCESS_INFORMATION pi;
 
-		if (HR(status, CreateProcessW(lpApplicationName,
+		if (HR(status, CreateProcessAsUserW(hToken, lpApplicationName,
 			*lpCommandLine ? const_cast<PWSTR>(lpCommandLine) : 0,
 			0, 0, 0, CREATE_SUSPENDED, 0,
 			*lpCurrentDirectory ? lpCurrentDirectory : 0,
@@ -197,6 +198,40 @@ HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 		}
 
 		LocalFree(pv);
+	}
+
+	return status;
+}
+
+HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
+	_In_ ULONG_PTR pc,
+	_In_ ULONG dwRid,
+	_In_ PCWSTR lpApplicationName,
+	_In_ PCWSTR lpCommandLine,
+	_In_ PCWSTR lpCurrentDirectory)
+{
+	switch (dwRid)
+	{
+	case SECURITY_MANDATORY_HIGH_RID:
+		return StartWithHook(pvLdrpDllNotificationList, pc, nullptr, lpApplicationName, lpCommandLine, lpCurrentDirectory);
+	}
+
+	HANDLE hToken, hMyToken;
+	NTSTATUS status;
+	if (0 <= (status = NtOpenProcessToken(NtCurrentProcess(), TOKEN_ALL_ACCESS, &hMyToken)))
+	{
+		status = NtFilterToken(hMyToken, LUA_TOKEN, 0, 0, 0, &hToken);
+		NtClose(hMyToken);
+		if (0 <= status)
+		{
+			SID ms = { SID_REVISION, 1, SECURITY_MANDATORY_LABEL_AUTHORITY, { dwRid } };
+			TOKEN_MANDATORY_LABEL tml = { {&ms} };
+			if (0 <= (status = NtSetInformationToken(hToken, TokenIntegrityLevel, &tml, sizeof(tml))))
+			{
+				status = StartWithHook(pvLdrpDllNotificationList, pc, hToken, lpApplicationName, lpCommandLine, lpCurrentDirectory);
+			}
+			NtClose(hToken);
+		}
 	}
 
 	return status;

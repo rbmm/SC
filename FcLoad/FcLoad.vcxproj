@@ -34,7 +34,7 @@
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
-      <Optimization>Disabled</Optimization>
+      <Optimization>MaxSpeed</Optimization>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -49,10 +49,14 @@
   <ItemGroup>
     <ClCompile Include="exec.cpp" />
     <ClCompile Include="fc.cpp" />
+    <ClCompile Include="key.cpp" />
     <ClCompile Include="MiniWnd.cpp" />
     <ClCompile Include="msgbox.cpp" />
+    <ClCompile Include="util.cpp" />
     <ClCompile Include="wlog.cpp" />
     <ClCompile Include="zip.cpp" />
+    <ClInclude Include="fcl.h" />
+    <ClInclude Include="key.h" />
     <ClInclude Include="log.h" />
     <ClInclude Include="MiniWnd.h" />
     <ClInclude Include="msgbox.h" />
@@ -64,6 +68,7 @@
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClInclude Include="util.h" />
     <ClInclude Include="wlog.h" />
     <ClInclude Include="zip.h" />
   </ItemGroup>

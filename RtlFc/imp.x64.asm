@@ -24,10 +24,12 @@ createFunc ntdll, ZwOpenKey
 createFunc ntdll, ZwEnumerateKey
 createFunc ntdll, qsort
 createFunc ntdll, ZwUnmapViewOfSection
-createFunc ntdll, sprintf_s
 createFunc ntdll, ZwFreeVirtualMemory
 createFunc ntdll, ZwAllocateVirtualMemory
 createFunc ntdll, RtlPrefixUnicodeString
+createFunc ntdll, NtQueryInformationToken
+createFunc ntdll, RtlSubAuthorityCountSid
+createFunc ntdll, RtlSubAuthoritySid
 createFunc ntdll, _snwprintf
 createFunc ntdll, NtCreateFile
 createFunc ntdll, NtWriteFile

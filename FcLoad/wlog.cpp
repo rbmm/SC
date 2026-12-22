@@ -4,6 +4,28 @@ _NT_BEGIN
 
 #include "wlog.h"
 
+void WLog::Paste(HWND hwnd)
+{
+	if (OpenClipboard(hwnd))
+	{
+		SIZE_T s = _Ptr * sizeof(WCHAR);
+		if (HGLOBAL hg = GlobalAlloc(GMEM_MOVEABLE, s))
+		{
+			if (PVOID pv = GlobalLock(hg))
+			{
+				memcpy(pv, _BaseAddress, s);
+				GlobalUnlock(hg);
+				if (SetClipboardData(CF_UNICODETEXT, hg))
+				{
+					hg = 0;
+				}
+			}
+			GlobalFree(hg);
+		}
+		CloseClipboard();
+	}
+}
+
 void WLog::operator >> (HWND hwnd)
 {
 	PVOID pv = (PVOID)SendMessage(hwnd, EM_GETHANDLE, 0, 0);

@@ -4,7 +4,7 @@
   <trustInfo xmlns='urn:schemas-microsoft-com:asm.v3'>
     <security>
       <requestedPrivileges>
-        <requestedExecutionLevel level='asinvoker'/>
+        <requestedExecutionLevel level='RequireAdministrator'/>
       </requestedPrivileges>
     </security>
   </trustInfo>
