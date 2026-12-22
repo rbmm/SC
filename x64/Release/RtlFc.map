@@ -1,19 +1,19 @@
  RtlFc
 
- Timestamp is 6b29ba75 (Tue Dec 22 01:47:01 2026)
+ Timestamp is 6b2a39a0 (Tue Dec 22 10:49:36 2026)
 
  Preferred load address is 0000000140000000
 
  Start         Length     Name                   Class
- 0001:00000000 00000518H .text$mn                CODE
- 0001:00000518 00002218H .text$mn$cpp            CODE
- 0001:00002730 000002f0H .text$mn$cpp$r          CODE
- 0001:00002a20 000005e0H .text$mn$cpp$s          CODE
- 0001:00003000 00000540H .text$mn$cpp$u          CODE
- 0001:00003540 00000080H .text$mn$cpp$ud         CODE
- 0001:000035c0 00000000H .text$mn$cpp$v          CODE
- 0001:000035c0 00000008H .text$nm                CODE
- 0001:000035c8 00000102H .text$zz                CODE
+ 0001:00000000 00000538H .text$mn                CODE
+ 0001:00000538 00002598H .text$mn$cpp            CODE
+ 0001:00002ad0 000002f0H .text$mn$cpp$r          CODE
+ 0001:00002dc0 00000240H .text$mn$cpp$s          CODE
+ 0001:00003000 00000570H .text$mn$cpp$u          CODE
+ 0001:00003570 00000080H .text$mn$cpp$ud         CODE
+ 0001:000035f0 00000000H .text$mn$cpp$v          CODE
+ 0001:000035f0 00000008H .text$nm                CODE
+ 0001:000035f8 00000102H .text$zz                CODE
  0002:00000000 00000000H .idata$5                DATA
  0002:00000000 000000b4H .rdata                  DATA
  0002:000000b4 00000068H .rdata$zzzdbg           DATA
@@ -86,74 +86,77 @@
  0001:000002fe       ZwEnumerateKey             00000001400012fe f   x64.obj
  0001:00000311       qsort                      0000000140001311 f   x64.obj
  0001:00000324       ZwUnmapViewOfSection       0000000140001324 f   x64.obj
- 0001:00000337       ZwFreeVirtualMemory        0000000140001337 f   x64.obj
- 0001:0000034a       ZwAllocateVirtualMemory    000000014000134a f   x64.obj
- 0001:0000035d       RtlPrefixUnicodeString     000000014000135d f   x64.obj
- 0001:00000370       NtQueryInformationToken    0000000140001370 f   x64.obj
- 0001:00000383       RtlSubAuthorityCountSid    0000000140001383 f   x64.obj
- 0001:00000396       RtlSubAuthoritySid         0000000140001396 f   x64.obj
- 0001:000003a9       _snwprintf                 00000001400013a9 f   x64.obj
- 0001:000003bc       NtCreateFile               00000001400013bc f   x64.obj
- 0001:000003cf       NtWriteFile                00000001400013cf f   x64.obj
- 0001:000003e2       NtQuerySystemTime          00000001400013e2 f   x64.obj
- 0001:000003f5       RtlTimeToTimeFields        00000001400013f5 f   x64.obj
- 0001:00000408       _vsnwprintf                0000000140001408 f   x64.obj
- 0001:0000041b       RtlUnicodeToUTF8N          000000014000141b f   x64.obj
- 0001:0000042e       RtlRaiseException          000000014000142e f   x64.obj
- 0001:00000441       swprintf_s                 0000000140001441 f   x64.obj
- 0001:00000454       strlen                     0000000140001454 f   x64.obj
- 0001:00000467       LdrLoadDll                 0000000140001467 f   x64.obj
- 0001:0000047a       LdrGetProcedureAddress     000000014000147a f   x64.obj
- 0001:0000048d       memcpy                     000000014000148d f   x64.obj
- 0001:000004a0       memset                     00000001400014a0 f   x64.obj
- 0001:000004b3       strcpy                     00000001400014b3 f   x64.obj
- 0001:000004c6       wcslen                     00000001400014c6 f   x64.obj
- 0001:000004e0       ?istrcmp@@YADPEBD0@Z       00000001400014e0 f   ScEntry:x64.obj
- 0001:000004fb       ?istrlen@@YAKPEBD@Z        00000001400014fb f   ScEntry:x64.obj
- 0001:00000518       ?TrHook@@YAJPEAXPEAUT_HOOK_ENTRY@@PEAUThreadInfo@@@Z 0000000140001518 f   detour.obj
- 0001:00000ffc       ??1Z_DETOUR_REGION@@AEAA@XZ 0000000140001ffc f   TRAMPOLINE.obj
- 0001:00001024       ?MyAllocateVirtualMemoryEx@@YAJPEAXPEAPEAXPEA_KKKPEAUMEM_EXTENDED_PARAMETER@@K@Z 0000000140002024 f   TRAMPOLINE.obj
- 0001:00001148       ?LdrNotificationFunction@@YAXW4LDR_DLL_NOTIFICATION_REASON@@PEBULDR_DLL_NOTIFICATION_DATA@@PEAX@Z 0000000140002148 f   ep.obj
- 0001:00001aa0       ?ep@@YA_K_K@Z              0000000140002aa0 f   ep.obj
- 0001:00001c98       ?GetRegDword@@YAJPEAXPEB_WPEAK@Z 0000000140002c98 f   fc.obj
- 0001:00001d08       ?AccessRcId@@YAJPEAXKPEAPEAXPEAK@Z 0000000140002d08 f   fc.obj
- 0001:00001d70       ?compare@NAI@@SAHPEBX0@Z   0000000140002d70 f i fc.obj
- 0001:00001d88       ?LogFc@@YAXKW4_RTL_FEATURE_CONFIGURATION_TYPE@@W4RTL_FEATURE_ENABLED_STATE@@J@Z 0000000140002d88 f   fc.obj
- 0001:00001e48       ?hook_RtlQueryFeatureConfiguration@@YAJKW4_RTL_FEATURE_CONFIGURATION_TYPE@@PEA_KPEAU_RTL_FEATURE_CONFIGURATION@@@Z 0000000140002e48 f   fc.obj
- 0001:00001ecc       ?ldasm@@YAEPEAXPEAU_ldasm_data@@I@Z 0000000140002ecc f   LDasm.obj
- 0001:00002174       ?FormatTempFilePath@@YAJPEAU_UNICODE_STRING@@0K@Z 0000000140003174 f   log.obj
- 0001:000022fc       ?LogOutputNT@@YAXPEB_WZZ   00000001400032fc f   log.obj
- 0001:00002524       ?GetNtBase@@YAPEAXXZ       0000000140003524 f   ScEntry:GetFuncAddr.obj
- 0001:00002540       ?get_hmod@@YAPEAXPEB_W@Z   0000000140003540 f   ScEntry:GetFuncAddr.obj
- 0001:0000259c       ?GetFuncAddressEx@@YAPEAXPEAU_IMAGE_DOS_HEADER@@PEBD@Z 000000014000359c f   ScEntry:GetFuncAddr.obj
- 0001:00002a20       ??_C@_0BK@CKOPDCAI@ZwAllocateVirtualMemoryEx@FNODOBFM@ 0000000140003a20     TRAMPOLINE.obj
- 0001:00002a40       ??_C@_03BKLPEICB@DEF@FNODOBFM@ 0000000140003a40     fc.obj
- 0001:00002a50       ??_C@_03MPPIHBHJ@OFF@FNODOBFM@ 0000000140003a50     fc.obj
- 0001:00002a60       ??_C@_02BFICIOJL@ON@FNODOBFM@ 0000000140003a60     fc.obj
- 0001:00002a70       ??_C@_03ELOBOJHH@UNK@FNODOBFM@ 0000000140003a70     fc.obj
- 0001:00002a80       ??_C@_00CNPNBAHC@@FNODOBFM@ 0000000140003a80     fc.obj
- 0001:00002a90       ??_C@_1DA@DIDIKHLJ@?$AAF?$AAC?$AA?$CI?$AA?$CF?$AAx?$AA?5?$AA?$CF?$AAu?$AA?$CI?$AA?$CF?$AAh?$AAs?$AA?$CJ?$AA?5?$AA?$CF?$AAh@FNODOBFM@ 0000000140003a90     fc.obj
- 0001:00002ac0       ??_C@_0BN@DEFCDLII@RtlQueryFeatureConfiguration@FNODOBFM@ 0000000140003ac0     fc.obj
- 0001:00002ae0       ??_C@_19BANNEOAM@?$AAT?$AAM?$AAP?$AA?$DN@FNODOBFM@ 0000000140003ae0     log.obj
- 0001:00002af0       ??_C@_1BO@CHBLGNDA@?$AA?$CF?$AAw?$AAs?$AA?1?$AA?$CF?$AAw?$AAZ?$AA?4?$AA?$CF?$AAx?$AA?4?$AAl?$AAo?$AAg@FNODOBFM@ 0000000140003af0     log.obj
- 0001:00002b10       ??_C@_1CG@HLPDLGLI@?$AA?$CF?$AAw?$AAs?$AA?1?$AAL?$AAo?$AAw?$AA?1?$AA?$CF?$AAw?$AAZ?$AA?4?$AA?$CF?$AAx?$AA?4?$AAl@FNODOBFM@ 0000000140003b10     log.obj
- 0001:00002b40       ??_C@_1EC@IFHGAHHD@?$AA?$FL?$AA?$CF?$AA0?$AA4?$AAu?$AA?9?$AA?$CF?$AA0?$AA2?$AAu?$AA?9?$AA?$CF?$AA0?$AA2?$AAu?$AA?5@FNODOBFM@ 0000000140003b40     log.obj
- 0001:00003540       g_LdrNE                    0000000140004540     x64.obj
- 0001:00003560       __imp_ZwAllocateVirtualMemoryEx 0000000140004560     x64.obj
- 0001:00003568       __imp_RtlQueryFeatureConfiguration 0000000140004568     x64.obj
- 0001:00003570       ?AllocationGranularity@Z_DETOUR_REGION@@2KA 0000000140004570     x64.obj
- 0001:00003578       ?MinimumUserModeAddress@Z_DETOUR_REGION@@2_KA 0000000140004578     x64.obj
- 0001:00003580       ?MaximumUserModeAddress@Z_DETOUR_REGION@@2_KA 0000000140004580     x64.obj
- 0001:00003588       ?spRegion@Z_DETOUR_REGION@@0PEAV1@EA 0000000140004588     x64.obj
- 0001:00003590       _S_hLog                    0000000140004590     x64.obj
- 0001:00003598       g_p                        0000000140004598     x64.obj
- 0001:000035a0       g_pcr                      00000001400045a0     x64.obj
- 0001:000035a8       g_buf                      00000001400045a8     x64.obj
- 0001:000035b0       g_n                        00000001400045b0     x64.obj
- 0001:000035b4       guz                        00000001400045b4     x64.obj
- 0001:000035b5       g_init                     00000001400045b5     x64.obj
- 0001:000035c0       ?sc_end@@YAPEAXXZ          00000001400045c0 f   ScEntry:prepare.obj
- 0001:000035c8       ?ScEntry@@YAXPEAU_PEB@@@Z  00000001400045c8 f   ScEntry:prepare.obj
+ 0001:00000337       NtQueryInformationFile     0000000140001337 f   x64.obj
+ 0001:0000034a       NtReadFile                 000000014000134a f   x64.obj
+ 0001:0000035d       ZwFreeVirtualMemory        000000014000135d f   x64.obj
+ 0001:00000370       ZwAllocateVirtualMemory    0000000140001370 f   x64.obj
+ 0001:00000383       RtlPrefixUnicodeString     0000000140001383 f   x64.obj
+ 0001:00000396       NtQueryInformationToken    0000000140001396 f   x64.obj
+ 0001:000003a9       RtlSubAuthorityCountSid    00000001400013a9 f   x64.obj
+ 0001:000003bc       RtlSubAuthoritySid         00000001400013bc f   x64.obj
+ 0001:000003cf       _snwprintf                 00000001400013cf f   x64.obj
+ 0001:000003e2       NtCreateFile               00000001400013e2 f   x64.obj
+ 0001:000003f5       NtWriteFile                00000001400013f5 f   x64.obj
+ 0001:00000408       NtQuerySystemTime          0000000140001408 f   x64.obj
+ 0001:0000041b       RtlTimeToTimeFields        000000014000141b f   x64.obj
+ 0001:0000042e       _vsnwprintf                000000014000142e f   x64.obj
+ 0001:00000441       RtlUnicodeToUTF8N          0000000140001441 f   x64.obj
+ 0001:00000454       RtlRaiseException          0000000140001454 f   x64.obj
+ 0001:00000467       swprintf_s                 0000000140001467 f   x64.obj
+ 0001:0000047a       strlen                     000000014000147a f   x64.obj
+ 0001:0000048d       LdrLoadDll                 000000014000148d f   x64.obj
+ 0001:000004a0       LdrGetProcedureAddress     00000001400014a0 f   x64.obj
+ 0001:000004b3       memcpy                     00000001400014b3 f   x64.obj
+ 0001:000004c6       memset                     00000001400014c6 f   x64.obj
+ 0001:000004d9       strcpy                     00000001400014d9 f   x64.obj
+ 0001:000004ec       wcslen                     00000001400014ec f   x64.obj
+ 0001:00000500       ?istrcmp@@YADPEBD0@Z       0000000140001500 f   ScEntry:x64.obj
+ 0001:0000051b       ?istrlen@@YAKPEBD@Z        000000014000151b f   ScEntry:x64.obj
+ 0001:00000538       ?TrHook@@YAJPEAXPEAUT_HOOK_ENTRY@@PEAUThreadInfo@@@Z 0000000140001538 f   detour.obj
+ 0001:0000101c       ??1Z_DETOUR_REGION@@AEAA@XZ 000000014000201c f   TRAMPOLINE.obj
+ 0001:00001044       ?MyAllocateVirtualMemoryEx@@YAJPEAXPEAPEAXPEA_KKKPEAUMEM_EXTENDED_PARAMETER@@K@Z 0000000140002044 f   TRAMPOLINE.obj
+ 0001:00001168       ?LdrNotificationFunction@@YAXW4LDR_DLL_NOTIFICATION_REASON@@PEBULDR_DLL_NOTIFICATION_DATA@@PEAX@Z 0000000140002168 f   ep.obj
+ 0001:00001e44       ?ep@@YA_K_K@Z              0000000140002e44 f   ep.obj
+ 0001:0000203c       ?GetRegDword@@YAJPEAXPEB_WPEAK@Z 000000014000303c f   fc.obj
+ 0001:000020ac       ?AccessRcId@@YAJPEAXKPEAPEAXPEAK@Z 00000001400030ac f   fc.obj
+ 0001:00002114       ?compare@NAI@@SAHPEBX0@Z   0000000140003114 f i fc.obj
+ 0001:0000212c       ?LogFc@@YAXKW4_RTL_FEATURE_CONFIGURATION_TYPE@@W4RTL_FEATURE_ENABLED_STATE@@J@Z 000000014000312c f   fc.obj
+ 0001:000021ec       ?hook_RtlQueryFeatureConfiguration@@YAJKW4_RTL_FEATURE_CONFIGURATION_TYPE@@PEA_KPEAU_RTL_FEATURE_CONFIGURATION@@@Z 00000001400031ec f   fc.obj
+ 0001:00002270       ?ldasm@@YAEPEAXPEAU_ldasm_data@@I@Z 0000000140003270 f   LDasm.obj
+ 0001:00002518       ?FormatTempFilePath@@YAJPEAU_UNICODE_STRING@@0K@Z 0000000140003518 f   log.obj
+ 0001:000026a0       ?LogOutputNT@@YAXPEB_WZZ   00000001400036a0 f   log.obj
+ 0001:000028c8       ?GetNtBase@@YAPEAXXZ       00000001400038c8 f   ScEntry:GetFuncAddr.obj
+ 0001:000028e4       ?get_hmod@@YAPEAXPEB_W@Z   00000001400038e4 f   ScEntry:GetFuncAddr.obj
+ 0001:00002940       ?GetFuncAddressEx@@YAPEAXPEAU_IMAGE_DOS_HEADER@@PEBD@Z 0000000140003940 f   ScEntry:GetFuncAddr.obj
+ 0001:00002dc0       ??_C@_0BK@CKOPDCAI@ZwAllocateVirtualMemoryEx@FNODOBFM@ 0000000140003dc0     TRAMPOLINE.obj
+ 0001:00002de0       ??_C@_03BKLPEICB@DEF@FNODOBFM@ 0000000140003de0     fc.obj
+ 0001:00002df0       ??_C@_03MPPIHBHJ@OFF@FNODOBFM@ 0000000140003df0     fc.obj
+ 0001:00002e00       ??_C@_02BFICIOJL@ON@FNODOBFM@ 0000000140003e00     fc.obj
+ 0001:00002e10       ??_C@_03ELOBOJHH@UNK@FNODOBFM@ 0000000140003e10     fc.obj
+ 0001:00002e20       ??_C@_00CNPNBAHC@@FNODOBFM@ 0000000140003e20     fc.obj
+ 0001:00002e30       ??_C@_1DA@DIDIKHLJ@?$AAF?$AAC?$AA?$CI?$AA?$CF?$AAx?$AA?5?$AA?$CF?$AAu?$AA?$CI?$AA?$CF?$AAh?$AAs?$AA?$CJ?$AA?5?$AA?$CF?$AAh@FNODOBFM@ 0000000140003e30     fc.obj
+ 0001:00002e60       ??_C@_1GA@FBKGINNN@?$AA?2?$AAB?$AAa?$AAs?$AAe?$AAN?$AAa?$AAm?$AAe?$AAd?$AAO?$AAb?$AAj?$AAe?$AAc?$AAt@FNODOBFM@ 0000000140003e60     fc.obj
+ 0001:00002ec0       ??_C@_0BN@DEFCDLII@RtlQueryFeatureConfiguration@FNODOBFM@ 0000000140003ec0     fc.obj
+ 0001:00002ee0       ??_C@_19BANNEOAM@?$AAT?$AAM?$AAP?$AA?$DN@FNODOBFM@ 0000000140003ee0     log.obj
+ 0001:00002ef0       ??_C@_1BO@CHBLGNDA@?$AA?$CF?$AAw?$AAs?$AA?1?$AA?$CF?$AAw?$AAZ?$AA?4?$AA?$CF?$AAx?$AA?4?$AAl?$AAo?$AAg@FNODOBFM@ 0000000140003ef0     log.obj
+ 0001:00002f10       ??_C@_1CG@HLPDLGLI@?$AA?$CF?$AAw?$AAs?$AA?1?$AAL?$AAo?$AAw?$AA?1?$AA?$CF?$AAw?$AAZ?$AA?4?$AA?$CF?$AAx?$AA?4?$AAl@FNODOBFM@ 0000000140003f10     log.obj
+ 0001:00002f40       ??_C@_1EC@IFHGAHHD@?$AA?$FL?$AA?$CF?$AA0?$AA4?$AAu?$AA?9?$AA?$CF?$AA0?$AA2?$AAu?$AA?9?$AA?$CF?$AA0?$AA2?$AAu?$AA?5@FNODOBFM@ 0000000140003f40     log.obj
+ 0001:00003570       g_LdrNE                    0000000140004570     x64.obj
+ 0001:00003590       __imp_ZwAllocateVirtualMemoryEx 0000000140004590     x64.obj
+ 0001:00003598       __imp_RtlQueryFeatureConfiguration 0000000140004598     x64.obj
+ 0001:000035a0       ?AllocationGranularity@Z_DETOUR_REGION@@2KA 00000001400045a0     x64.obj
+ 0001:000035a8       ?MinimumUserModeAddress@Z_DETOUR_REGION@@2_KA 00000001400045a8     x64.obj
+ 0001:000035b0       ?MaximumUserModeAddress@Z_DETOUR_REGION@@2_KA 00000001400045b0     x64.obj
+ 0001:000035b8       ?spRegion@Z_DETOUR_REGION@@0PEAV1@EA 00000001400045b8     x64.obj
+ 0001:000035c0       _S_hLog                    00000001400045c0     x64.obj
+ 0001:000035c8       g_p                        00000001400045c8     x64.obj
+ 0001:000035d0       g_pcr                      00000001400045d0     x64.obj
+ 0001:000035d8       g_buf                      00000001400045d8     x64.obj
+ 0001:000035e0       g_n                        00000001400045e0     x64.obj
+ 0001:000035e4       guz                        00000001400045e4     x64.obj
+ 0001:000035e5       g_init                     00000001400045e5     x64.obj
+ 0001:000035f0       ?sc_end@@YAPEAXXZ          00000001400045f0 f   ScEntry:prepare.obj
+ 0001:000035f8       ?ScEntry@@YAXPEAU_PEB@@@Z  00000001400045f8 f   ScEntry:prepare.obj
  0002:00000000       ??_C@_0BF@EKFKPNAI@RtlInitUnicodeString@ 0000000140005000     ScEntry:prepare.obj
  0002:00000018       ??_C@_1BI@NEOFKCPM@?$AAp?$AAr?$AAe?$AAp?$AAa?$AAr?$AAe?$AA?4?$AAd?$AAl?$AAl@ 0000000140005018     ScEntry:prepare.obj
  0002:00000030       ??_C@_0L@HOFGLFDL@LdrLoadDll@ 0000000140005030     ScEntry:prepare.obj
@@ -163,7 +166,7 @@
  0003:00000000       __@@_PchSym_@00@UfhvihUsziibUwlxfnvmghUtrgsfyUhxUgnkUcGEUivovzhvUigouxUhgwzucOlyq@4B2008FD98C1DD4 0000000140006000     stdafx.obj
  0003:00000004       __@@_PchSym_@00@UfhvihUsziibUwlxfnvmghUtrgsfyUhxUgnkUcGEUivovzhvUhxvmgibUhgwzucOlyq@4B2008FD98C1DD4 0000000140006004     ScEntry:stdafx.obj
 
- entry point at        0001:000035c8
+ entry point at        0001:000035f8
 
  Static symbols
 
@@ -177,13 +180,13 @@
  0002:ffffb000       .idata$6                   0000000140000000     ntdll:ntdll.dll
  0001:00000072       common_imp_call            0000000140001072 f   x64.obj
  0001:000000c5       protect                    00000001400010c5 f   x64.obj
- 0001:00002730       ?DllRes@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003730     fc.obj
- 0001:00002740       ?ResId@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003740     fc.obj
- 0001:00002760       ?FeatureInventory@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003760     fc.obj
- 0001:00002788       ?Registry@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003788     fc.obj
- 0001:000027b0       ?FeatureManagement@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 00000001400037b0     fc.obj
- 0001:00002820       ?flags_table@@3QBEB        0000000140003820     LDasm.obj
- 0001:00002920       ?flags_table_ex@@3QBEB     0000000140003920     LDasm.obj
+ 0001:00002ad0       ?DllRes@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003ad0     fc.obj
+ 0001:00002ae0       ?ResId@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003ae0     fc.obj
+ 0001:00002b00       ?FeatureInventory@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003b00     fc.obj
+ 0001:00002b28       ?Registry@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003b28     fc.obj
+ 0001:00002b50       ?FeatureManagement@?1??FtInit@@YAPEAUFCL@@PEAK0@Z@4QB_WB 0000000140003b50     fc.obj
+ 0001:00002bc0       ?flags_table@@3QBEB        0000000140003bc0     LDasm.obj
+ 0001:00002cc0       ?flags_table_ex@@3QBEB     0000000140003cc0     LDasm.obj
  0001:00003000       ?NtClose                   0000000140004000     x64.obj
  0001:00003000       @imp_begin@                0000000140004000     x64.obj
  0001:00003010       ?NtFreeVirtualMemory       0000000140004010     x64.obj
@@ -211,29 +214,31 @@
  0001:000032a0       ?ZwEnumerateKey            00000001400042a0     x64.obj
  0001:000032b8       ?qsort                     00000001400042b8     x64.obj
  0001:000032c8       ?ZwUnmapViewOfSection      00000001400042c8     x64.obj
- 0001:000032e8       ?ZwFreeVirtualMemory       00000001400042e8     x64.obj
- 0001:00003308       ?ZwAllocateVirtualMemory   0000000140004308     x64.obj
- 0001:00003328       ?RtlPrefixUnicodeString    0000000140004328     x64.obj
- 0001:00003348       ?NtQueryInformationToken   0000000140004348     x64.obj
- 0001:00003368       ?RtlSubAuthorityCountSid   0000000140004368     x64.obj
- 0001:00003388       ?RtlSubAuthoritySid        0000000140004388     x64.obj
- 0001:000033a8       ?_snwprintf                00000001400043a8     x64.obj
- 0001:000033c0       ?NtCreateFile              00000001400043c0     x64.obj
- 0001:000033d8       ?NtWriteFile               00000001400043d8     x64.obj
- 0001:000033f0       ?NtQuerySystemTime         00000001400043f0     x64.obj
- 0001:00003410       ?RtlTimeToTimeFields       0000000140004410     x64.obj
- 0001:00003430       ?_vsnwprintf               0000000140004430     x64.obj
- 0001:00003448       ?RtlUnicodeToUTF8N         0000000140004448     x64.obj
- 0001:00003468       ?RtlRaiseException         0000000140004468     x64.obj
- 0001:00003488       ?swprintf_s                0000000140004488     x64.obj
- 0001:000034a0       ?strlen                    00000001400044a0     x64.obj
- 0001:000034b0       ?LdrLoadDll                00000001400044b0     x64.obj
- 0001:000034c8       ?LdrGetProcedureAddress    00000001400044c8     x64.obj
- 0001:000034e8       ?memcpy                    00000001400044e8     x64.obj
- 0001:000034f8       ?memset                    00000001400044f8     x64.obj
- 0001:00003508       ?strcpy                    0000000140004508     x64.obj
- 0001:00003518       ?wcslen                    0000000140004518     x64.obj
- 0001:00003528       @ntdll                     0000000140004528     x64.obj
+ 0001:000032e8       ?NtQueryInformationFile    00000001400042e8     x64.obj
+ 0001:00003308       ?NtReadFile                0000000140004308     x64.obj
+ 0001:00003320       ?ZwFreeVirtualMemory       0000000140004320     x64.obj
+ 0001:00003340       ?ZwAllocateVirtualMemory   0000000140004340     x64.obj
+ 0001:00003360       ?RtlPrefixUnicodeString    0000000140004360     x64.obj
+ 0001:00003380       ?NtQueryInformationToken   0000000140004380     x64.obj
+ 0001:000033a0       ?RtlSubAuthorityCountSid   00000001400043a0     x64.obj
+ 0001:000033c0       ?RtlSubAuthoritySid        00000001400043c0     x64.obj
+ 0001:000033e0       ?_snwprintf                00000001400043e0     x64.obj
+ 0001:000033f8       ?NtCreateFile              00000001400043f8     x64.obj
+ 0001:00003410       ?NtWriteFile               0000000140004410     x64.obj
+ 0001:00003428       ?NtQuerySystemTime         0000000140004428     x64.obj
+ 0001:00003448       ?RtlTimeToTimeFields       0000000140004448     x64.obj
+ 0001:00003468       ?_vsnwprintf               0000000140004468     x64.obj
+ 0001:00003480       ?RtlUnicodeToUTF8N         0000000140004480     x64.obj
+ 0001:000034a0       ?RtlRaiseException         00000001400044a0     x64.obj
+ 0001:000034c0       ?swprintf_s                00000001400044c0     x64.obj
+ 0001:000034d8       ?strlen                    00000001400044d8     x64.obj
+ 0001:000034e8       ?LdrLoadDll                00000001400044e8     x64.obj
+ 0001:00003500       ?LdrGetProcedureAddress    0000000140004500     x64.obj
+ 0001:00003520       ?memcpy                    0000000140004520     x64.obj
+ 0001:00003530       ?memset                    0000000140004530     x64.obj
+ 0001:00003540       ?strcpy                    0000000140004540     x64.obj
+ 0001:00003550       ?wcslen                    0000000140004550     x64.obj
+ 0001:00003560       @ntdll                     0000000140004560     x64.obj
  0002:0000011c       $unwind$?TrHook@@YAJPEAXPEAUT_HOOK_ENTRY@@PEAUThreadInfo@@@Z 000000014000511c     detour.obj
  0002:00000134       $unwind$?MyAllocateVirtualMemoryEx@@YAJPEAXPEAPEAXPEA_KKKPEAUMEM_EXTENDED_PARAMETER@@K@Z 0000000140005134     TRAMPOLINE.obj
  0002:0000014c       $unwind$?LdrNotificationFunction@@YAXW4LDR_DLL_NOTIFICATION_REASON@@PEBULDR_DLL_NOTIFICATION_DATA@@PEAX@Z 000000014000514c     ep.obj

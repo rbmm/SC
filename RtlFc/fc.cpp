@@ -65,7 +65,7 @@ PVOID RtlGetProcessHeap()
 
 struct FCL
 {
-	FCL* next;
+	FCL* next = 0;
 	ULONG n, m;
 	NAI buf[];
 
@@ -520,7 +520,7 @@ void LogFc(_In_ ULONG FeatureId,
 
 	PCSTR name = FCL::byid(g_p, FeatureId);
 
-	if (!name) name = "";
+	if (!name) name = _YA("");
 	DbgPrint(_YA("FC(%x %u(%hs) %hs)=%x\r\n"), FeatureType, FeatureId, name, pszEnabledState, status);
 }
 
@@ -560,9 +560,142 @@ PVOID __fastcall GetFuncAddressEx(PIMAGE_DOS_HEADER pidh, PCSTR ProcedureName);
 
 #include "detour.h"
 
+ULONG GetLineCount(PSTR psz, ULONG* ps)
+{
+	ULONG n = 0, s = 0;
+	PSTR name;
+	while ((psz = strchr(psz, ':')) && ' ' == *++psz && (psz = strchr(name = psz, '\r')) && '\n' == *++psz)
+	{
+		s += RtlPointerToOffset(name, psz);
+		++psz, n++;
+	}
+
+	*ps = s;
+	return n;
+}
+
+FCL* parse(PSTR psz)
+{
+	ULONG s;
+	if (ULONG n = GetLineCount(psz, &s))
+	{
+		ULONG name = n * sizeof(NAI);
+		if (FCL* out = new(s + name) FCL)
+		{
+			NAI* p = out->buf;
+			PSTR buf = (PSTR)(p + n), pc;
+			n = 0;
+			while (ULONG id = strtoul(psz, &psz, 10))
+			{
+				if (':' == *psz++ && ' ' == *psz++)
+				{
+					p->id = id;
+					p->name = name;
+					if ((psz = strchr(pc = psz, '\r')))
+					{
+						ULONG len = RtlPointerToOffset(pc, psz);
+						if ('\n' == *++psz)
+						{
+							memcpy(buf, pc, len);
+							buf += len;
+							*buf++ = 0;
+							name += len + 1;
+							++psz, n++, p++;
+						}
+					}
+				}
+			}
+
+			if (n)
+			{
+				out->n = n;
+				out->m = n;
+				return out;
+			}
+
+			delete out;
+		}
+	}
+
+	return 0;
+}
+
+NTSTATUS ReadFromFile(_In_ HANDLE hFile, _Out_ PBYTE* ppb, _Out_ ULONG* pcb, _In_ ULONG _cb = 0, _In_ ULONG cb_ = 0)
+{
+	NTSTATUS status;
+	FILE_STANDARD_INFORMATION fsi;
+	IO_STATUS_BLOCK iosb;
+
+	if (0 <= (status = NtQueryInformationFile(hFile, &iosb, &fsi, sizeof(fsi), FileStandardInformation)))
+	{
+		if (fsi.EndOfFile.QuadPart > 0x10000000)
+		{
+			status = STATUS_FILE_TOO_LARGE;
+		}
+		else
+		{		
+			if (PVOID pb = RtlAllocateHeap(RtlGetProcessHeap(), 0, _cb + fsi.EndOfFile.LowPart + cb_))
+			{
+				if (0 > (status = NtReadFile(hFile, 0, 0, 0, &iosb, (PBYTE)pb + _cb, fsi.EndOfFile.LowPart, 0, 0)))
+				{
+					RtlFreeHeap(RtlGetProcessHeap(), 0, pb);
+				}
+				else
+				{
+					*ppb = (PBYTE)pb;
+					*pcb = (ULONG)iosb.Information;
+				}
+			}
+			else
+			{
+				status = STATUS_NO_MEMORY;
+			}
+		}
+	}
+
+	return status;
+}
+
+NTSTATUS ReadFromFile(_In_ PUNICODE_STRING ObjectName, _Out_ PBYTE* ppb, _Out_ ULONG* pcb, _In_ ULONG _cb /*= 0*/, _In_ ULONG cb_ /*= 0*/)
+{
+	OBJECT_ATTRIBUTES oa = { sizeof(oa), 0, ObjectName, OBJ_CASE_INSENSITIVE };
+
+	NTSTATUS status;
+
+	HANDLE hFile;
+	IO_STATUS_BLOCK iosb;
+
+	if (0 <= (status = NtOpenFile(&hFile, FILE_GENERIC_READ, &oa, &iosb,
+		FILE_SHARE_READ, FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE)))
+	{
+		status = ReadFromFile(hFile, ppb, pcb, _cb, cb_);
+		NtClose(hFile);
+	}
+
+	return status;
+}
+
+FCL* LoadFromFile()
+{
+	PBYTE pb;
+	ULONG cb;
+	UNICODE_STRING ObjectName;
+	RtlInitUnicodeString(&ObjectName, _YW(L"\\BaseNamedObjects\\Restricted\\featurestaging.txt"));
+	
+	if (!ReadFromFile(&ObjectName, &pb, &cb, 0, 1))
+	{
+		pb[cb] = 0;
+		FCL* out = parse((PSTR)pb);
+		RtlFreeHeap(RtlGetProcessHeap(), 0, pb);
+		return out;
+	}
+
+	return 0;
+}
+
 void Init2()
 {
-	g_p = FtInit();
+	(g_p = LoadFromFile()) || (g_p = FtInit());
 
 	if (g_buf)
 	{

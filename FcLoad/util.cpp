@@ -41,28 +41,37 @@ NTSTATUS ReadFromFile(_In_ HANDLE hFile, _Out_ PBYTE* ppb, _Out_ ULONG* pcb, _In
 	return status;
 }
 
+NTSTATUS ReadFromFile(_In_ PUNICODE_STRING ObjectName, _Out_ PBYTE* ppb, _Out_ ULONG* pcb, _In_ ULONG _cb /*= 0*/, _In_ ULONG cb_ /*= 0*/)
+{
+	OBJECT_ATTRIBUTES oa = { sizeof(oa), 0, ObjectName, OBJ_CASE_INSENSITIVE };
+
+	NTSTATUS status;
+
+	HANDLE hFile;
+	IO_STATUS_BLOCK iosb;
+
+	if (0 <= (status = NtOpenFile(&hFile, FILE_GENERIC_READ, &oa, &iosb,
+		FILE_SHARE_READ, FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE)))
+	{
+		status = ReadFromFile(hFile, ppb, pcb, _cb, cb_);
+		NtClose(hFile);
+	}
+
+	return status;
+}
+
 NTSTATUS ReadFromFile(_In_ PCWSTR lpFileName, _Out_ PBYTE* ppb, _Out_ ULONG* pcb, _In_ ULONG _cb /*= 0*/, _In_ ULONG cb_ /*= 0*/)
 {
 	UNICODE_STRING ObjectName;
-	OBJECT_ATTRIBUTES oa = { sizeof(oa), 0, &ObjectName, OBJ_CASE_INSENSITIVE };
 
 	NTSTATUS status = RtlDosPathNameToNtPathName_U_WithStatus(lpFileName, &ObjectName, 0, 0);
 
 	if (0 <= status)
 	{
-		HANDLE hFile;
-		IO_STATUS_BLOCK iosb;
-
-		status = NtOpenFile(&hFile, FILE_GENERIC_READ, &oa, &iosb,
-			FILE_SHARE_READ, FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE);
+		status = ReadFromFile(&ObjectName, ppb, pcb, _cb, cb_);
 
 		RtlFreeUnicodeString(&ObjectName);
 
-		if (0 <= status)
-		{
-			status = ReadFromFile(hFile, ppb, pcb, _cb, cb_);
-			NtClose(hFile);
-		}
 	}
 
 	return status;
@@ -96,7 +105,7 @@ NTSTATUS SaveToFile(_In_ HANDLE hRoot, _In_ PCWSTR lpFileName, _In_ const void* 
 	return SaveToFile(&oa, lpBuffer, nNumberOfBytesToWrite);
 }
 
-HRESULT SaveToFile(_In_ PCWSTR lpFileName, _In_ const void* lpBuffer, _In_ ULONG nNumberOfBytesToWrite)
+NTSTATUS SaveToFile(_In_ PCWSTR lpFileName, _In_ const void* lpBuffer, _In_ ULONG nNumberOfBytesToWrite)
 {
 	UNICODE_STRING ObjectName;
 

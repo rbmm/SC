@@ -674,7 +674,7 @@ class FcDlg : public YDlg
 			case IDC_BUTTON1:
 				OnBrowse(hwnd, IDC_EDIT1, _countof(rgSpec), rgSpec);
 				break;
-			case IDOK:
+			case IDC_BUTTON8:
 				OnExec(hwnd);
 				break;
 			case MAKEWPARAM(IDC_APP, EN_CHANGE):
@@ -709,7 +709,11 @@ class FcDlg : public YDlg
 		
 		case WM_INIT:
 			m_out = (FCL*)wParam, m_rev = (FCL*)lParam;
-			EnableWindow(GetDlgItem(hwnd, IDC_BUTTON3), TRUE);
+			umsg = 8;
+			do 
+			{
+				EnableWindow(GetDlgItem(hwnd, IDC_BUTTON1 + --umsg), TRUE);
+			} while (umsg);
 			break;
 
 		case WM_NCDESTROY:

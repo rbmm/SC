@@ -498,19 +498,38 @@ FCL* parse(PSTR psz)
 	return 0;
 }
 
+#include "msgbox.h"
+
 FCL* LoadFromFile()
 {
+	FCL* out = 0;
 	PBYTE pb;
 	ULONG cb;
-	if (!ReadFromFile(L"FeatureInventory.txt", &pb, &cb, 0, 1))
+	UNICODE_STRING ObjectName;
+	if (0 <= RtlDosPathNameToNtPathName_U_WithStatus(L"FeatureInventory.txt", &ObjectName, 0, 0))
 	{
-		pb[cb] = 0;
-		FCL* out = parse((PSTR)pb);
-		LocalFree(pb);
-		return out;
+		if (!ReadFromFile(&ObjectName, &pb, &cb, 0, 1))
+		{
+			pb[cb] = 0;
+			out = parse((PSTR)pb);
+			LocalFree(pb);
+			if (out)
+			{
+				HANDLE hLink;
+				static const SECURITY_DESCRIPTOR sd = { SECURITY_DESCRIPTOR_REVISION, 0, SE_DACL_PRESENT };
+				STATIC_OBJECT_ATTRIBUTES_EX(soa, "\\BaseNamedObjects\\Restricted\\featurestaging.txt",
+					OBJ_CASE_INSENSITIVE, const_cast<SECURITY_DESCRIPTOR*>(&sd), 0);
+
+				if (NTSTATUS status = ZwCreateSymbolicLinkObject(&hLink, SYMBOLIC_LINK_ALL_ACCESS, &soa, &ObjectName))
+				{
+					ShowErrorBox(0, status, L"CreateSymbolicLink");
+				}
+			}
+		}
+		RtlFreeUnicodeString(&ObjectName);
 	}
 
-	return 0;
+	return out;
 }
 
 ULONG ObfuscateFeatureId(ULONG featureId)

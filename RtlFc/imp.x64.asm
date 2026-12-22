@@ -24,6 +24,8 @@ createFunc ntdll, ZwOpenKey
 createFunc ntdll, ZwEnumerateKey
 createFunc ntdll, qsort
 createFunc ntdll, ZwUnmapViewOfSection
+createFunc ntdll, NtQueryInformationFile
+createFunc ntdll, NtReadFile
 createFunc ntdll, ZwFreeVirtualMemory
 createFunc ntdll, ZwAllocateVirtualMemory
 createFunc ntdll, RtlPrefixUnicodeString

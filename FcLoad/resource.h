@@ -17,6 +17,7 @@
 #define IDC_BUTTON5						205
 #define IDC_BUTTON6						206
 #define IDC_BUTTON7						207
+#define IDC_BUTTON8						208
 
 #define IDC_COMBO1						301
 #define IDC_COMBO2						302
