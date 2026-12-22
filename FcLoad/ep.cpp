@@ -709,7 +709,7 @@ class FcDlg : public YDlg
 		
 		case WM_INIT:
 			m_out = (FCL*)wParam, m_rev = (FCL*)lParam;
-			EnableWindow(GetDlgItem(hwnd, IDC_BUTTON4), TRUE);
+			EnableWindow(GetDlgItem(hwnd, IDC_BUTTON3), TRUE);
 			break;
 
 		case WM_NCDESTROY:
