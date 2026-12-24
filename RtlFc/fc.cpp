@@ -558,7 +558,7 @@ EXTERN_C extern PVOID __imp_RtlQueryFeatureConfiguration;
 PVOID GetNtBase();
 PVOID __fastcall GetFuncAddressEx(PIMAGE_DOS_HEADER pidh, PCSTR ProcedureName);
 
-#include "detour.h"
+#include "../detour/detour.h"
 
 ULONG GetLineCount(PSTR psz, ULONG* ps)
 {
