@@ -4,6 +4,7 @@ _NT_BEGIN
 #include "../inc/rtlframe.h"
 #include "log.h"
 #include "zip.h"
+#include "util.h"
 
 extern const UCHAR HK_begin[], HK_end[];
 
@@ -144,7 +145,8 @@ NTSTATUS SetFakeLdr(HANDLE hProcess, PVOID DllBase, PVOID pvLdrpDllNotificationL
 
 HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 	_In_ ULONG_PTR pc,
-	_In_ HANDLE hToken,
+	_In_opt_ HANDLE hToken,
+	_In_opt_ PSECURITY_ATTRIBUTES psa,
 	_In_ PCWSTR lpApplicationName,
 	_In_ PCWSTR lpCommandLine,
 	_In_ PCWSTR lpCurrentDirectory)
@@ -161,7 +163,7 @@ HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 
 		if (HR(status, CreateProcessAsUserW(hToken, lpApplicationName,
 			*lpCommandLine ? const_cast<PWSTR>(lpCommandLine) : 0,
-			0, 0, 0, CREATE_SUSPENDED, 0,
+			psa, psa, FALSE, CREATE_SUSPENDED, 0,
 			*lpCurrentDirectory ? lpCurrentDirectory : 0,
 			&si, &pi)))
 		{
@@ -213,7 +215,7 @@ HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 	switch (dwRid)
 	{
 	case SECURITY_MANDATORY_HIGH_RID:
-		return StartWithHook(pvLdrpDllNotificationList, pc, nullptr, lpApplicationName, lpCommandLine, lpCurrentDirectory);
+		return StartWithHook(pvLdrpDllNotificationList, pc, nullptr, 0, lpApplicationName, lpCommandLine, lpCurrentDirectory);
 	}
 
 	HANDLE hToken, hMyToken;
@@ -226,9 +228,92 @@ HRESULT StartWithHook(_In_ PVOID pvLdrpDllNotificationList,
 		{
 			SID ms = { SID_REVISION, 1, SECURITY_MANDATORY_LABEL_AUTHORITY, { dwRid } };
 			TOKEN_MANDATORY_LABEL tml = { {&ms} };
+
 			if (0 <= (status = NtSetInformationToken(hToken, TokenIntegrityLevel, &tml, sizeof(tml))))
 			{
-				status = StartWithHook(pvLdrpDllNotificationList, pc, hToken, lpApplicationName, lpCommandLine, lpCurrentDirectory);
+				union {
+					PVOID buf;
+					PTOKEN_GROUPS ptg;
+					PTOKEN_USER ptu;
+					PSID Sid;
+				};
+
+				const static TOKEN_INFORMATION_CLASS tic[] = {
+					TokenLogonSid, TokenUser
+				};
+
+				PSID UserSid = 0, LogonSid = 0;
+				ULONG cbDacl = sizeof(ACL) + 3*FIELD_OFFSET(ACCESS_ALLOWED_ACE, SidStart) + SECURITY_SID_SIZE(1);
+
+				int i = _countof(tic);
+				do 
+				{
+					TOKEN_INFORMATION_CLASS t = tic[--i];
+					PVOID stack = alloca(guz);
+					ULONG cb = 0, rcb = 0x40;
+					do
+					{
+						if (cb < rcb)
+						{
+							cb = RtlPointerToOffset(buf = alloca(rcb - cb), stack);
+						}
+
+						status = NtQueryInformationToken(hToken, t, buf, cb, &rcb);
+
+					} while (STATUS_BUFFER_TOO_SMALL == status);
+
+					if (0 > status)
+					{
+						break;
+					}
+
+					switch (i)
+					{
+					case 0:
+						if (1 == ptg->GroupCount && (ptg->Groups->Attributes & SE_GROUP_LOGON_ID))
+						{
+							Sid = LogonSid = ptg->Groups->Sid;
+							break;
+						}
+						status = STATUS_NOT_FOUND;
+						break;
+					case 1:
+						Sid = UserSid = ptu->User.Sid;
+						break;
+					}
+
+					cbDacl += RtlLengthSid(Sid);
+
+				} while (i);
+
+				if (0 <= status)
+				{
+					SECURITY_DESCRIPTOR sd;
+					SECURITY_ATTRIBUTES sa = { sizeof(sa), &sd };
+					enum { as = sizeof(ACL) + sizeof(SYSTEM_MANDATORY_LABEL_ACE) + sizeof(SID) };
+					PACL Acl = (PACL)alloca(as);
+
+					SID SystemSid = { SID_REVISION, 1, SECURITY_NT_AUTHORITY, { SECURITY_LOCAL_SYSTEM_RID } };
+					TOKEN_DEFAULT_DACL tdd = {(PACL)alloca(cbDacl)};
+
+					if (0 <= (status = RtlCreateSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION)) &&
+						0 <= (status = RtlCreateAcl(tdd.DefaultDacl, cbDacl, ACL_REVISION)) &&
+						0 <= (status = RtlAddAccessAllowedAce(tdd.DefaultDacl, ACL_REVISION, GENERIC_ALL, UserSid)) &&
+						0 <= (status = RtlAddAccessAllowedAce(tdd.DefaultDacl, ACL_REVISION, GENERIC_ALL, &SystemSid)) &&
+						0 <= (status = RtlAddAccessAllowedAce(tdd.DefaultDacl, ACL_REVISION, GENERIC_READ|GENERIC_EXECUTE, LogonSid)) &&
+						0 <= (status = RtlSetDaclSecurityDescriptor(&sd, TRUE, tdd.DefaultDacl, FALSE)) &&
+						0 <= (status = NtSetInformationToken(hToken, TokenDefaultDacl, &tdd, sizeof(tdd))) &&
+						0 <= (status = RtlCreateAcl(Acl, as, ACL_REVISION)) &&
+						0 <= (status = RtlAddMandatoryAce(Acl, ACL_REVISION, 0,
+							&ms, SYSTEM_MANDATORY_LABEL_ACE_TYPE, SYSTEM_MANDATORY_LABEL_NO_WRITE_UP)) &&
+						0 <= (status = RtlSetSaclSecurityDescriptor(&sd, TRUE, Acl, FALSE)) &&
+						0 <= (status = NtSetSecurityObject(hToken, DACL_SECURITY_INFORMATION|LABEL_SECURITY_INFORMATION, &sd)))
+					{
+						status = StartWithHook(pvLdrpDllNotificationList, pc, hToken, 
+							&sa, lpApplicationName, lpCommandLine, lpCurrentDirectory);
+					}
+				}
+
 			}
 			NtClose(hToken);
 		}

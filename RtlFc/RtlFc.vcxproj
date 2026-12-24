@@ -48,7 +48,7 @@
       <EntryPointSymbol Condition="'$(PlatformTarget)'=='x64'">?ScEntry@@YAXPEAU_PEB@@@Z</EntryPointSymbol>
       <AdditionalOptions>/EMITPOGOPHASEINFO /EMITVOLATILEMETADATA:NO /FORCE:MULTIPLE %(AdditionalOptions)</AdditionalOptions>
       <GenerateMapFile>true</GenerateMapFile>
-      <AdditionalDependencies>C:\Users\Harry\Documents\GitHub\ExportPolicy\x64\Release\ntdll.lib;ScEntry.lib</AdditionalDependencies>
+      <AdditionalDependencies>ntdllp.lib;ScEntry.lib;detour.lib</AdditionalDependencies>
       <ForceSymbolReferences Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
       </ForceSymbolReferences>
     </Link>
@@ -57,14 +57,10 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="detour.cpp" />
-    <ClCompile Include="threads.cpp" />
-    <ClCompile Include="TRAMPOLINE.cpp" />
     <ClInclude Include="log.h" />
     <ClInclude Include="stdafx.h" />
     <ClCompile Include="ep.cpp" />
     <ClCompile Include="fc.cpp" />
-    <ClCompile Include="LDasm.cpp" />
     <ClCompile Include="log.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

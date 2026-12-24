@@ -25,6 +25,11 @@ sbt proc
 	jmp __imp_LdrInitializeThunk
 sbt endp
 
+__GSHandlerCheck proc
+	mov al,1
+	ret
+__GSHandlerCheck endp
+
 .const
 
 public ?HK_begin@NT@@3QBEB, ?HK_end@NT@@3QBEB

@@ -1,3 +1,5 @@
+.CODE
+
 __chkstk proc
 ;_alloca_probe proc
     sub         rsp,10h

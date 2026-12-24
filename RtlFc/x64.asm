@@ -43,18 +43,7 @@ g_LdrNE:
 	DQ 0
 	DQ 0
 
-__imp_ZwAllocateVirtualMemoryEx:
-	DQ 0
 __imp_RtlQueryFeatureConfiguration:
-	DQ 0
-
-?AllocationGranularity@Z_DETOUR_REGION@@2KA:
-    DQ 0
-?MinimumUserModeAddress@Z_DETOUR_REGION@@2_KA:
-    DQ 0
-?MaximumUserModeAddress@Z_DETOUR_REGION@@2_KA:
-    DQ 0
-?spRegion@Z_DETOUR_REGION@@0PEAV1@EA:
 	DQ 0
 
 _S_hLog:
@@ -80,13 +69,7 @@ public _S_hLog
 public g_LdrNE
 public g_p
 public guz
-public __imp_ZwAllocateVirtualMemoryEx
 public __imp_RtlQueryFeatureConfiguration
-
-public ?AllocationGranularity@Z_DETOUR_REGION@@2KA
-public ?MinimumUserModeAddress@Z_DETOUR_REGION@@2_KA
-public ?MaximumUserModeAddress@Z_DETOUR_REGION@@2_KA
-public ?spRegion@Z_DETOUR_REGION@@0PEAV1@EA
 
 public g_init
 public g_pcr
